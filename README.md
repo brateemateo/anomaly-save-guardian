@@ -1,29 +1,27 @@
 # Anomaly Save Guardian
 
 A small, dependency-free **Windows** app that automatically backs up your
-**S.T.A.L.K.E.R. Anomaly / GAMMA** save files. It watches your save folder and
-copies every new or changed save the moment it appears — so a bad death, a
-crash, or a corrupt save never costs you a run.
+**S.T.A.L.K.E.R. Anomaly / GAMMA** saves. It watches your save folder and copies
+new or changed save groups once their files are ready, so a bad death, a crash,
+or a corrupt save never costs you a run.
 
 Built entirely on **built-in PowerShell / .NET** — nothing to install.
 
 Created by GAM33RSFR33AK.
 
-![Anomaly Save Guardian, watching and backing up saves](screenshot.png)
+![Anomaly Save Guardian, watching and backing up saves](https://raw.githubusercontent.com/PabloBratee/anomaly-save-guardian/main/screenshot.png)
 
-> **🛡️ Safe by design:** automatic backups only read and copy your original
-> saves. Restores are guided, ask for confirmation, and create a pre-restore
-> safety backup before overwriting matching live save files. The only files the
-> tool deletes are old restore points inside the configured backup folders:
-> rolling retention is scoped to the rolling backup folder, and milestone
-> retention is scoped only to the milestone folder. Live savedgames and
-> pre-restore safety backups are never deleted by retention.
+> **🛡️ Safe by design:** automatic backups read and copy your saves. Restores
+> ask for confirmation and create a safety backup before overwriting matching
+> live files. Use distinct folders for live saves, rolling backups and
+> milestones. Keep the `PreRestoreSafetyBackups` folder reserved for restore
+> safety copies.
 
 ---
 
 ## Features
 
-- 🟢 **Auto-watch** — backs up every save the moment it appears as you play.
+- 🟢 **Auto-watch** — backs up new or changed save groups as they become ready.
 - 🚦 **Clear status at a glance** — *Idle*, *Watching*, *Waiting for backup
   drive*, *Backing up*, or *Needs attention*, with a colour-coded indicator.
 - 🏁 **Milestone snapshots** — one-click restore points from the newest complete
@@ -67,6 +65,7 @@ Created by GAM33RSFR33AK.
      ```
    The folder must contain at least:
    - `backup-stalker-gamma-saves.ps1`
+   - `restore-stalker-gamma-saves.ps1`
    - `stalker-gamma-backup-ui.ps1`
    - `Start-Anomaly-Save-Guardian.vbs`
    - `stalker-gamma-backup-config.example.json`
@@ -77,7 +76,8 @@ Created by GAM33RSFR33AK.
    you through setup.
 3. In **Settings**, point **Save folder** and **Backup folder** at the right
    places, then **Save**.
-4. Click **Start Watching** and minimise. Done — every save is now backed up.
+4. Click **Start Watching** and minimise. The app backs up complete, readable
+   saves while it runs.
 
 > If Windows blocks the script, launch it once with:
 > ```
@@ -101,16 +101,10 @@ your system execution policy:
 
 ### Create a desktop shortcut
 
-Easiest — run the included helper once from the app folder (double-click it):
-
-```
-Create-Desktop-Shortcut.ps1
-```
-
-It drops a proper **Anomaly Save Guardian** shortcut on your Desktop, icon and
-all, pointing at this folder and the no-console launcher. (If Windows blocks it,
-right-click → **Run with PowerShell**, or use the bypass command in
-[Troubleshooting](#troubleshooting).)
+From the app folder, open PowerShell and run
+`powershell -NoProfile -ExecutionPolicy Bypass -File .\Create-Desktop-Shortcut.ps1`.
+It creates an **Anomaly Save Guardian** shortcut on your Desktop with the app
+icon and no-console launcher.
 
 Prefer to do it by hand? Right-click your Desktop → **New → Shortcut**, and use:
 
@@ -146,12 +140,12 @@ via the shortcut's **Properties → Change Icon**.
 
 | Control | What it does |
 |---|---|
-| **Start / Stop Watching** | Toggles automatic backups (green = idle, red = watching). |
-| **Backup Now** | Backs up all current saves once, immediately. |
+| **Start / Stop Watching** | Toggles automatic backups. The button is green for **Start Watching** and red for **Stop Watching**. |
+| **Backup Now** | Runs one backup pass for current saves. It skips incomplete, unreadable and unchanged save groups already backed up in this session. |
 | **Take Milestone** | Creates a milestone from the newest complete save. |
 | **Restore Backup** | Opens a guided restore flow for rolling, milestone, and safe zip restore points. |
 | **Open Folder** | Opens the backup folder in Explorer. |
-| **Settings** | Change folders, file types, retention, delay, zip mode. No JSON editing. |
+| **Settings** | Change folders, file types, retention, zip mode and the log file location. No JSON editing. |
 | **Clear** | Clears the on-screen activity log (touches no files). |
 
 Hover any button for a tooltip explaining what it does.
@@ -196,7 +190,7 @@ Use **Settings** in the app (recommended), or edit
 | `backupFolderPath` | Where rolling backups are written. |
 | `milestoneFolderPath` | Milestone restore points are written here. Optional; defaults to a `Milestones` subfolder of the backup folder. Milestone retention deletes old milestone restore points only inside this folder. |
 | `includeExtensions` | File types that make up a save. `.scop` + `.scoc` are a full save; `.dds` is the optional thumbnail. They are grouped by save name. |
-| `backupDelaySeconds` | Legacy key, kept for backward compatibility. The app now uses a fixed, built-in **5-second** settle delay (so a save's files finish writing before they are copied) and ignores any custom value here. Not editable in Settings. |
+| `backupDelaySeconds` | Legacy key kept for compatibility. CLI `-Watch` uses a fixed **5-second** delay after file events. The app ignores custom values. The GUI checks for ready saves on its polling timer. |
 | `keepMaxBackupsPerSave` | How many rolling logical-save restore points to keep across different save names. Rolling backups also replace the previous backup for the same save name. The key name is kept for backward compatibility. Default: `5`. |
 | `keepMaxMilestones` | How many milestone restore points to keep in the milestone folder. Default: `5`. Existing configs without this key keep working and use `5`. |
 | `enableZipBackup` | `true` = store each complete logical save group as one `.zip`; `false` = plain copy (easiest to restore). |
@@ -245,6 +239,9 @@ thumbnail is optional** and is restored when it is available. The app only marks
 restore point as **Missing pair** when the `.scop` or `.scoc` is genuinely absent
 from that save group — a complete group is never falsely reported as incomplete.
 
+Backup can copy other configured file types such as `.sav`. **Restore Backup**
+lists `.scop` and `.scoc` pairs and includes the `.dds` thumbnail when available.
+
 ### Pre-restore safety backups
 
 Before overwriting any matching live save file, the app copies the current live
@@ -257,6 +254,10 @@ file into:
 It also writes a small `restore-manifest.txt`. If the safety backup cannot be
 created, restore is cancelled before anything is copied into the live save
 folder. Safety backups are not touched by retention cleanup.
+
+To recover an overwritten file, close the game and copy the original file from
+the safety backup folder back into your live save folder. `restore-manifest.txt`
+records which files were copied there.
 
 ### Zip restore
 
@@ -279,9 +280,12 @@ The engine works without the GUI:
 .\backup-stalker-gamma-saves.ps1 -BackupNow            # one-time backup
 .\backup-stalker-gamma-saves.ps1 -Watch                # watch continuously (Ctrl+C to stop)
 .\backup-stalker-gamma-saves.ps1 -Milestone            # milestone newest complete save
-.\backup-stalker-gamma-saves.ps1 -BackupNow -DryRun    # preview, touches nothing
+.\backup-stalker-gamma-saves.ps1 -BackupNow -DryRun    # preview backups
 .\backup-stalker-gamma-saves.ps1 -Watch -DryRun        # preview events live
 ```
+
+Dry runs skip backup writes and retention deletions. The engine can still write
+its configured log and create the personal config from the example if needed.
 
 Normal rolling backups are named `OriginalSaveName__YYYY-MM-DD_HH-mm.ext`
 (for example, `quicksave__2026-06-04_22-30.scop`) and the newest backup for a
@@ -296,16 +300,15 @@ minute for the same save, they keep collision suffixes such as `__002`.
 - The GUI polls the save folder every ~2 seconds; the CLI `-Watch` uses an
   event-driven `FileSystemWatcher`. Both back up only when a file's
   size + last-write-time actually changes (in-memory de-duplication).
-- Before copying, a file must be size-stable and not locked; locked files are
-  retried and otherwise skipped (and retried later) — nothing ever crashes the
-  run.
+- Files must be stable and readable before copying. The GUI revisits skipped
+  saves on its next poll. CLI `-Watch` retries briefly, then needs another file
+  event to queue a skipped save again.
 - Retention keeps the newest *N* grouped rolling restore points total, sorted by
   the timestamp in the filename. A `.scop` + `.scoc` pair, plus optional `.dds`
   thumbnail, counts as one restore point; zip backups are grouped the same way.
-- Milestone retention keeps the newest *N* grouped milestone restore points,
-  default `5`, and deletes old milestones only inside the configured milestone
-  folder. It never scans live savedgames, rolling backups, pre-restore safety
-  backups, logs, config files, or unrelated folders.
+- Milestone retention keeps the newest *N* restore points in the configured
+  milestone folder (default `5`). It scans that folder’s top level for backup
+  filenames.
 
 ---
 
@@ -317,7 +320,7 @@ for that single run (this does not change your system policy):
 ```
 powershell -NoProfile -ExecutionPolicy Bypass -File .\stalker-gamma-backup-ui.ps1
 ```
-The desktop-shortcut command above does this for you automatically.
+The desktop shortcut launches the app with the same per-run bypass.
 
 **The app “closed” but is still running.** That's intended — the **X** and the
 minimize button send it to the **system tray**, so it keeps backing up.
@@ -360,10 +363,9 @@ overwritten.
 app, or it contained an unsafe entry. Use a normal restore point or inspect the
 backup manually before trying again.
 
-**My save and backup folders are the same / on the same disk.** Use two
-*different* folders, ideally on two *different* drives. The Settings dialog warns
-you if they're identical, and a backup on the same physical disk won't survive
-that disk failing.
+**My save and backup folders are the same / on the same disk.** Settings
+requires different values for **Save folder** and **Backup folder**. Use
+different physical drives if you want the backup to survive a disk failure.
 
 ---
 
@@ -375,13 +377,13 @@ This tool is built to be trustworthy with your saves:
   them into the live save folder. Backup files are never modified or deleted.
 - **Live files are protected before overwrite.** Restore first creates a
   pre-restore safety backup of matching live files. If that fails, restore stops.
-- **Deletions are scoped and conservative.** Rolling retention only deletes old
-  rolling restore points inside the backup folder. Milestone retention only
-  deletes old milestone restore points inside the milestone folder. Pre-restore
-  safety backups are never deleted by retention.
+- **Retention is scoped to the configured folders.** Rolling and milestone
+  retention scan their respective folders for backup filenames. Keep these
+  folders distinct from each other and from your live saves.
 - **No network, no telemetry, no dependencies.** Everything runs locally with
   built-in Windows components.
-- **Your personal config and logs stay local** and are git-ignored.
+- **Your personal config stays local** and is git-ignored. The ignore rules
+  cover `backup-log.txt` and `*.log`. Keep custom logs outside the repository.
 
 See [SECURITY.md](SECURITY.md) for the full safety model and how to report
 issues.
@@ -403,7 +405,7 @@ Current public release:
 
 Download the release zip, extract it anywhere, and start with the included
 `Start-Anomaly-Save-Guardian.vbs` launcher (no console window). The release
-record is in [docs/release-checklist.md](docs/release-checklist.md).
+record is in [the release checklist](https://github.com/PabloBratee/anomaly-save-guardian/blob/main/docs/release-checklist.md).
 
 ---
 
@@ -437,7 +439,7 @@ README.md  CHANGELOG.md  LICENSE  SECURITY.md  CONTRIBUTING.md  .gitignore
 ## Contributing
 
 Issues and PRs are welcome. Please keep the tool simple, dependency-free, and
-safe. See [CONTRIBUTING.md](CONTRIBUTING.md).
+safe. See [CONTRIBUTING.md](https://github.com/PabloBratee/anomaly-save-guardian/blob/main/CONTRIBUTING.md).
 
 ## License
 

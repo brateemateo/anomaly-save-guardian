@@ -10,18 +10,18 @@ By design:
 
 - Your original save files are only ever **read and copied** — never modified,
   moved, renamed, or deleted during automatic backup.
-- Restore is guided and confirmation-based. It writes only into the configured
-  save folder, creates a pre-restore safety backup before overwriting matching
-  live files, and stops if that safety backup fails.
+- Restore is guided and confirmation-based. It copies restored files into the
+  configured save folder and first creates a safety backup under the configured
+  backup folder. If the safety backup fails, restore stops before copying files
+  into the live save folder.
 - Backup files are never modified or deleted during restore. Zip restore points
   are validated and extracted to a temporary folder first so unsafe paths are
   blocked before anything is copied into the live save folder.
-- The only files the tool ever **deletes** are old restore points inside their
-  configured backup areas. Rolling replacement/retention deletes only old
-  rolling restore points inside the configured backup folder. Milestone
-  retention deletes only old milestone restore points inside the configured
-  milestone folder. Live savedgames, pre-restore safety backups, config files,
-  logs and unrelated folders are not deleted by retention.
+- Rolling and milestone retention scan the top level of their configured folders
+  for backup filenames. Use distinct folders for live saves, rolling backups and
+  milestones, and reserve the pre-restore safety backup folder for restore
+  safety copies. The app also cleans up files written during a failed plain-copy
+  backup and temporary files used for ZIP restore.
 - Your personal config (`stalker-gamma-backup-config.json`) stays on your
   machine and is git-ignored.
 

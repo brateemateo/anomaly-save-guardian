@@ -4,7 +4,7 @@ Shared operating guide for Codex, Claude Code, and other agents. `CLAUDE.md` poi
 
 ## Product purpose
 
-- Small, **dependency-free Windows** utility that auto-backs-up S.T.A.L.K.E.R. Anomaly / GAMMA save files: it watches the save folder and copies every new/changed save as it appears, and offers guided restore.
+- Small, **dependency-free Windows** utility that watches S.T.A.L.K.E.R. Anomaly / GAMMA save files, backs up new or changed save groups once their files are ready, and offers guided restore.
 - Owner/users: Pablo (as GAM33RSFR33AK) and end users. Current release line: **v1.0.0**.
 - Non-goals: no external dependencies, package managers, or services — built entirely on built-in PowerShell / .NET.
 
@@ -35,8 +35,7 @@ CI (`.github/workflows/ci.yml`, windows-latest) parses all scripts via `check-sy
 ## Architecture and high-risk safety rules
 
 - **Logical save** = `.scop` + `.scoc` (+ optional `.dds` thumbnail) grouped and backed up together as one restore point.
-- Three backup classes with **separate retention**: rolling (newest per save name, scoped to the rolling folder), milestones (latest 5 by default, scoped to the milestone folder), and pre-restore safety backups. Retention for one class must never touch another.
-- **Original live saves must never be deleted by retention.** The only files retention deletes are old restore points inside the configured backup folders. Pre-restore safety backups are never deleted by retention.
+- Use distinct folders for live saves, rolling backups and milestones. Rolling retention keeps the newest restore point per save name, subject to the configured total limit. Milestone retention defaults to 5. Retention for one class must never touch another. **Retention must never delete original live saves or pre-restore safety backups.**
 - **Restore must create a pre-restore safety backup before overwriting** matching live save files, and confirm with the user.
 - **Zip extraction must block path traversal** (reject entries resolving outside the target). Zip mode stores each complete save as one `.zip`.
 - Must tolerate locked/partly-written saves and an unplugged backup drive without crashing.

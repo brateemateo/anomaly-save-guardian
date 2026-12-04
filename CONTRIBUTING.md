@@ -6,9 +6,10 @@ portable, and safe for non-technical players.
 
 ## Guiding principles
 
-- **Safe by design.** Original save files are only ever *read and copied* —
-  never modified, moved, renamed, or deleted. Any change that could touch a
-  user's real saves will not be accepted.
+- **Safe by design.** Automatic backup reads and copies original saves. A
+  confirmed restore can overwrite matching live files after creating a
+  pre-restore safety backup. Test changes with fake saves in temporary folders;
+  any change that could touch a user's real saves will not be accepted.
 - **No dependencies.** Built-in Windows PowerShell 5.1 / .NET only. No Node,
   Python, Electron, NuGet, or external modules.
 - **Beginner-friendly.** Most users are players, not developers. Wording should
@@ -47,12 +48,16 @@ portable, and safe for non-technical players.
    ```powershell
    .\scripts\test-ui-single-instance.ps1
    ```
-4. **Build the UI** without showing it (sanity check that it constructs):
+4. **Build the UI without showing it.** Exit the app from the tray first. Run
+   this from a temporary copy with a throwaway config whose save, backup,
+   milestone and log paths all point into that temporary folder. Confirm the
+   output says `UI constructed successfully (NoShow).`
    ```powershell
    powershell -STA -NoProfile -ExecutionPolicy Bypass -File .\stalker-gamma-backup-ui.ps1 -NoShow
    ```
-5. **Test the engine safely** against throwaway folders with `-DryRun` and/or a
-   temporary fake save folder — never your real saves.
+5. **Test the engine safely** in a temporary app folder with its own fake saves,
+   backup folder and log path, never your real saves. Use `-DryRun` to preview
+   backup actions.
 6. Keep **PowerShell 5.1 compatibility** (don't rely on PS7-only syntax).
 7. Avoid risky Unicode glyphs in source; build them by char code as the existing
    code does (e.g. `[char]0x25B6`).

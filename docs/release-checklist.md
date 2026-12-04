@@ -81,8 +81,13 @@ new version.
   - `LICENSE`
 - The zip excludes `.git`, `.github`, tests, scripts, docs, personal config,
   logs, temp folders, nested `dist`, old zip names and scratch files.
-- Extract to a clean temp folder and run:
+- Exit the app from the tray. Extract the ZIP to a clean temp folder and create
+  a throwaway config from the bundled example, with all save, backup, milestone
+  and log paths inside that folder. Run the command below and confirm it prints
+  `UI constructed successfully (NoShow).`
   ```powershell
   powershell -STA -NoProfile -ExecutionPolicy Bypass -File .\stalker-gamma-backup-ui.ps1 -NoShow
   ```
 - Compute SHA256 and update the existing `v1.0.0` release notes and asset only.
+- For each asset refresh, record the source commit and SHA256 of the uploaded
+  ZIP. Keep the original `v1.0.0` tag in place.
