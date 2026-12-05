@@ -9,7 +9,7 @@ Built entirely on **built-in PowerShell / .NET** — nothing to install.
 
 Created by GAM33RSFR33AK.
 
-![Anomaly Save Guardian, watching and backing up saves](https://raw.githubusercontent.com/PabloBratee/anomaly-save-guardian/main/screenshot.png)
+![Anomaly Save Guardian, watching and backing up saves](https://raw.githubusercontent.com/brateemateo/anomaly-save-guardian/main/screenshot.png)
 
 > **🛡️ Safe by design:** automatic backups read and copy your saves. Restores
 > ask for confirmation and create a safety backup before overwriting matching
@@ -57,11 +57,11 @@ Created by GAM33RSFR33AK.
 
 1. **Get the files** into one folder (anywhere):
    - **Easiest:** download `Anomaly-Save-Guardian-v1.0.0.zip` from the
-     [v1.0.0 GitHub Release](https://github.com/PabloBratee/anomaly-save-guardian/releases/tag/v1.0.0)
+     [v1.0.0 GitHub Release](https://github.com/brateemateo/anomaly-save-guardian/releases/tag/v1.0.0)
      and extract it, **or**
    - clone the repo:
      ```
-     git clone https://github.com/PabloBratee/anomaly-save-guardian.git
+     git clone https://github.com/brateemateo/anomaly-save-guardian.git
      ```
    The folder must contain at least:
    - `backup-stalker-gamma-saves.ps1`
@@ -399,13 +399,13 @@ Current public release:
 - Refreshed v1.0.0 packages keep the same version, package name, tag, and
   release; only the existing release asset and notes are updated.
 - GitHub Release:
-  [Anomaly Save Guardian v1.0.0](https://github.com/PabloBratee/anomaly-save-guardian/releases/tag/v1.0.0)
+  [Anomaly Save Guardian v1.0.0](https://github.com/brateemateo/anomaly-save-guardian/releases/tag/v1.0.0)
 - SHA256: see the **Verification** section on the
-  [v1.0.0 release page](https://github.com/PabloBratee/anomaly-save-guardian/releases/tag/v1.0.0)
+  [v1.0.0 release page](https://github.com/brateemateo/anomaly-save-guardian/releases/tag/v1.0.0)
 
 Download the release zip, extract it anywhere, and start with the included
 `Start-Anomaly-Save-Guardian.vbs` launcher (no console window). The release
-record is in [the release checklist](https://github.com/PabloBratee/anomaly-save-guardian/blob/main/docs/release-checklist.md).
+record is in [the release checklist](https://github.com/brateemateo/anomaly-save-guardian/blob/main/docs/release-checklist.md).
 
 ---
 
@@ -439,7 +439,7 @@ README.md  CHANGELOG.md  LICENSE  SECURITY.md  CONTRIBUTING.md  .gitignore
 ## Contributing
 
 Issues and PRs are welcome. Please keep the tool simple, dependency-free, and
-safe. See [CONTRIBUTING.md](https://github.com/PabloBratee/anomaly-save-guardian/blob/main/CONTRIBUTING.md).
+safe. See [CONTRIBUTING.md](https://github.com/brateemateo/anomaly-save-guardian/blob/main/CONTRIBUTING.md).
 
 ## License
 

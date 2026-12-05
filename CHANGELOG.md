@@ -134,5 +134,5 @@ your existing `stalker-gamma-backup-config.json` keeps working.
   pair in restore discovery; `.dds` remains optional.
 - Release ZIP: `Anomaly-Save-Guardian-v1.0.0.zip`.
 - SHA256: published on the
-  [v1.0.0 release page](https://github.com/PabloBratee/anomaly-save-guardian/releases/tag/v1.0.0).
+  [v1.0.0 release page](https://github.com/brateemateo/anomaly-save-guardian/releases/tag/v1.0.0).
 - Created by GAM33RSFR33AK.

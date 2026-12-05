@@ -6,7 +6,7 @@ The first public release, `v1.0.0`, has already been published.
 - Tag: `v1.0.0`
 - Release commit: `2727f2d9bc5cf917fbf7f4c18cd4b569d072ab54`
 - Release page:
-  `https://github.com/PabloBratee/anomaly-save-guardian/releases/tag/v1.0.0`
+  `https://github.com/brateemateo/anomaly-save-guardian/releases/tag/v1.0.0`
 - Release ZIP: `Anomaly-Save-Guardian-v1.0.0.zip`
 - SHA256: recompute from `dist\Anomaly-Save-Guardian-v1.0.0.zip` before any
   release asset refresh.
