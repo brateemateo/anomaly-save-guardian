@@ -443,4 +443,4 @@ safe. See [CONTRIBUTING.md](https://github.com/brateemateo/anomaly-save-guardian
 
 ## License
 
-[MIT](LICENSE) © 2026 PabloBratee
+[MIT](LICENSE) © 2026 brateemateo
